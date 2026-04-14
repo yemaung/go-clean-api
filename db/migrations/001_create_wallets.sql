@@ -1,3 +1,4 @@
+-- +goose Up
 CREATE TABLE IF NOT EXISTS wallets (
     id         VARCHAR(36)     NOT NULL,
     user_id    VARCHAR(36)     NOT NULL,
@@ -8,3 +9,6 @@ CREATE TABLE IF NOT EXISTS wallets (
     PRIMARY KEY (id),
     INDEX idx_wallets_user_id (user_id)
 );
+
+-- +goose Down
+DROP TABLE IF EXISTS wallets;

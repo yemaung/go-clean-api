@@ -1,3 +1,4 @@
+-- +goose Up
 CREATE TABLE IF NOT EXISTS transactions (
     id         VARCHAR(36)     NOT NULL,
     wallet_id  VARCHAR(36)     NOT NULL,
@@ -10,3 +11,6 @@ CREATE TABLE IF NOT EXISTS transactions (
     INDEX idx_transactions_wallet_id (wallet_id),
     CONSTRAINT fk_transactions_wallet FOREIGN KEY (wallet_id) REFERENCES wallets (id)
 );
+
+-- +goose Down
+DROP TABLE IF EXISTS transactions;
