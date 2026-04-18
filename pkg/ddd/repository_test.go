@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/yemaungmaung/go-clean-api/pkg/ddd"
+	"github.com/yemaung/go-clean-api/pkg/ddd"
 )
 
 // testAggregate is a minimal Aggregate for testing.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/yemaungmaung/go-clean-api/pkg/ddd"
+	"github.com/yemaung/go-clean-api/pkg/ddd"
 )
 
 // Wallet is the aggregate root of the wallet bounded context.

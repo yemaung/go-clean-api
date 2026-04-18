@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/yemaungmaung/go-clean-api/pkg/ddd"
+	"github.com/yemaung/go-clean-api/pkg/ddd"
 )
 
 // Record represents a single domain event stored in the outbox table.

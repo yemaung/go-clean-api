@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/domain"
+	"github.com/yemaung/go-clean-api/internal/wallet/domain"
 )
 
 var now = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)

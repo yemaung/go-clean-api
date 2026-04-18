@@ -3,7 +3,7 @@ package ddd_test
 import (
 	"testing"
 
-	"github.com/yemaungmaung/go-clean-api/pkg/ddd"
+	"github.com/yemaung/go-clean-api/pkg/ddd"
 )
 
 type stubEvent struct{ name string }

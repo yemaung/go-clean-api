@@ -1,3 +1,3 @@
-module github.com/yemaungmaung/go-clean-api
+module github.com/yemaung/go-clean-api
 
 go 1.26

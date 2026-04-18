@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/application/command"
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/domain"
+	"github.com/yemaung/go-clean-api/internal/wallet/application/command"
+	"github.com/yemaung/go-clean-api/internal/wallet/domain"
 )
 
 func TestCreateWalletHandler_Handle_success(t *testing.T) {

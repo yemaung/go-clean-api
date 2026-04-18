@@ -3,8 +3,8 @@ package command
 import (
 	"context"
 
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/application"
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/domain"
+	"github.com/yemaung/go-clean-api/internal/wallet/application"
+	"github.com/yemaung/go-clean-api/internal/wallet/domain"
 )
 
 // WithdrawCommand carries input for debiting a wallet.

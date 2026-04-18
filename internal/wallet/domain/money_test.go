@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/yemaungmaung/go-clean-api/internal/wallet/domain"
+	"github.com/yemaung/go-clean-api/internal/wallet/domain"
 )
 
 func TestNewMoney_valid(t *testing.T) {
