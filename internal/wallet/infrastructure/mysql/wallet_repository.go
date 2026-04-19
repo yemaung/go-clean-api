@@ -32,7 +32,11 @@ func (r *walletRepository) SaveState(ctx context.Context, w *domain.Wallet) erro
 }
 
 // Save persists aggregate state and domain events in one DB transaction.
+// When ctx already carries a tx (UnitOfWork / nested call), it reuses it.
 func (r *walletRepository) Save(ctx context.Context, w *domain.Wallet) error {
+	if pkgmysql.HasTx(ctx) {
+		return r.base.Save(ctx, w)
+	}
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		txCtx := pkgmysql.WithTx(ctx, tx)
 		return r.base.Save(txCtx, w)

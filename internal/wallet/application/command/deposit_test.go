@@ -28,7 +28,7 @@ func TestDepositHandler_Handle_success(t *testing.T) {
 	cache := &mockCache{}
 	ids := &seqIDs{prefix: "tx"}
 
-	h := command.NewDepositHandler(repo, txRepo, ids, stubClock{t: now}, cache)
+	h := command.NewDepositHandler(repo, txRepo, ids, stubClock{t: now}, cache, passthroughUoW{})
 
 	out, err := h.Handle(ctx, command.DepositCommand{WalletID: "w-1", Amount: 500, Currency: "USD"})
 	if err != nil {
@@ -62,6 +62,7 @@ func TestDepositHandler_Handle_emptyWalletID(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: time.Now()},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.DepositCommand{WalletID: "", Amount: 1, Currency: "USD"})
 	if !errors.Is(err, domain.ErrEmptyWalletID) {
@@ -81,6 +82,7 @@ func TestDepositHandler_Handle_walletNotFound(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: time.Now()},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.DepositCommand{WalletID: "missing", Amount: 1, Currency: "USD"})
 	if !errors.Is(err, domain.ErrWalletNotFound) {
@@ -102,6 +104,7 @@ func TestDepositHandler_Handle_domainValidation(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: now},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.DepositCommand{WalletID: "w-1", Amount: 0, Currency: "USD"})
 	if !errors.Is(err, domain.ErrZeroDeposit) {
@@ -123,6 +126,7 @@ func TestDepositHandler_Handle_currencyMismatch(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: now},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.DepositCommand{WalletID: "w-1", Amount: 100, Currency: "EUR"})
 	if !errors.Is(err, domain.ErrCurrencyMismatch) {

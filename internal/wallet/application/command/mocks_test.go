@@ -63,6 +63,13 @@ func (m *mockTxRepo) ListByWalletID(context.Context, string) ([]*domain.Transact
 	panic("not implemented")
 }
 
+// passthroughUoW runs fn with the same ctx (no DB tx). Use in handler unit tests.
+type passthroughUoW struct{}
+
+func (passthroughUoW) InTx(ctx context.Context, fn func(context.Context) error) error {
+	return fn(ctx)
+}
+
 type mockCache struct {
 	deleted []string
 	err     error
@@ -82,9 +89,10 @@ func (m *mockCache) Delete(_ context.Context, walletID string) error {
 }
 
 var (
-	_ application.Clock        = stubClock{}
-	_ application.IDGenerator  = (*seqIDs)(nil)
-	_ application.WalletCache  = (*mockCache)(nil)
-	_ domain.WalletRepository  = (*mockWalletRepo)(nil)
+	_ application.Clock            = stubClock{}
+	_ application.IDGenerator      = (*seqIDs)(nil)
+	_ application.WalletCache      = (*mockCache)(nil)
+	_ application.UnitOfWork      = passthroughUoW{}
+	_ domain.WalletRepository      = (*mockWalletRepo)(nil)
 	_ domain.TransactionRepository = (*mockTxRepo)(nil)
 )

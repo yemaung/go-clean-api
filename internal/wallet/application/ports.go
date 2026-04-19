@@ -29,3 +29,8 @@ type WalletCache interface {
 	Set(ctx context.Context, w *domain.Wallet) error
 	Delete(ctx context.Context, walletID string) error
 }
+
+// UnitOfWork runs multiple repository operations in one database transaction.
+type UnitOfWork interface {
+	InTx(ctx context.Context, fn func(ctx context.Context) error) error
+}

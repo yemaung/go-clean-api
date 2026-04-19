@@ -4,6 +4,7 @@ import (
 	"github.com/google/wire"
 	"gorm.io/gorm"
 
+	"github.com/yemaung/go-clean-api/internal/wallet/application"
 	pkgmysql "github.com/yemaung/go-clean-api/pkg/infrastructure/mysql"
 )
 
@@ -12,6 +13,8 @@ var Set = wire.NewSet(
 	NewWalletOutbox,
 	NewWalletRepository,
 	NewTransactionRepository,
+	pkgmysql.NewUnitOfWork,
+	wire.Bind(new(application.UnitOfWork), new(*pkgmysql.UnitOfWork)),
 )
 
 // NewWalletOutbox constructs the shared outbox repository with wallet event encoding.

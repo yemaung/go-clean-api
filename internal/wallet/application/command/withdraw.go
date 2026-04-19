@@ -21,6 +21,7 @@ type WithdrawHandler struct {
 	ids          application.IDGenerator
 	clock        application.Clock
 	cache        application.WalletCache
+	uow          application.UnitOfWork
 }
 
 // NewWithdrawHandler constructs a WithdrawHandler.
@@ -30,6 +31,7 @@ func NewWithdrawHandler(
 	ids application.IDGenerator,
 	clock application.Clock,
 	cache application.WalletCache,
+	uow application.UnitOfWork,
 ) *WithdrawHandler {
 	return &WithdrawHandler{
 		wallets:      wallets,
@@ -37,11 +39,12 @@ func NewWithdrawHandler(
 		ids:          ids,
 		clock:        clock,
 		cache:        cache,
+		uow:          uow,
 	}
 }
 
 // Handle loads the wallet, applies a withdrawal, persists the aggregate and an
-// audit Transaction row.
+// audit Transaction row in one database transaction.
 func (h *WithdrawHandler) Handle(ctx context.Context, cmd WithdrawCommand) (*domain.Wallet, error) {
 	if cmd.WalletID == "" {
 		return nil, domain.ErrEmptyWalletID
@@ -58,20 +61,28 @@ func (h *WithdrawHandler) Handle(ctx context.Context, cmd WithdrawCommand) (*dom
 	if err := w.Withdraw(money, now); err != nil {
 		return nil, err
 	}
-	if err := h.wallets.Save(ctx, w); err != nil {
-		return nil, err
-	}
-	tx := &domain.Transaction{
-		ID:        h.ids.NewID(),
-		WalletID:  w.ID,
-		Type:      domain.TransactionTypeWithdrawal,
-		Amount:    money,
-		Status:    domain.TransactionStatusCompleted,
-		CreatedAt: now,
-	}
-	if err := h.transactions.Save(ctx, tx); err != nil {
+	var out *domain.Wallet
+	err = h.uow.InTx(ctx, func(txCtx context.Context) error {
+		if err := h.wallets.Save(txCtx, w); err != nil {
+			return err
+		}
+		tx := &domain.Transaction{
+			ID:        h.ids.NewID(),
+			WalletID:  w.ID,
+			Type:      domain.TransactionTypeWithdrawal,
+			Amount:    money,
+			Status:    domain.TransactionStatusCompleted,
+			CreatedAt: now,
+		}
+		if err := h.transactions.Save(txCtx, tx); err != nil {
+			return err
+		}
+		out = w
+		return nil
+	})
+	if err != nil {
 		return nil, err
 	}
 	_ = h.cache.Delete(ctx, w.ID)
-	return w, nil
+	return out, nil
 }

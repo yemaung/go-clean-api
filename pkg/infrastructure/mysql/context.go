@@ -8,6 +8,13 @@ import (
 
 type txCtxKey struct{}
 
+// HasTx reports whether ctx carries an active GORM transaction from WithTx.
+func HasTx(ctx context.Context) bool {
+	v := ctx.Value(txCtxKey{})
+	tx, ok := v.(*gorm.DB)
+	return ok && tx != nil
+}
+
 // WithTx attaches a GORM transaction handle to ctx. SaveState / SaveEvents
 // implementations use DB(ctx, db) to run on that transaction when present.
 func WithTx(ctx context.Context, tx *gorm.DB) context.Context {

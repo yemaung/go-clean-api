@@ -29,7 +29,7 @@ func TestWithdrawHandler_Handle_success(t *testing.T) {
 	cache := &mockCache{}
 	ids := &seqIDs{prefix: "tx"}
 
-	h := command.NewWithdrawHandler(repo, txRepo, ids, stubClock{t: now}, cache)
+	h := command.NewWithdrawHandler(repo, txRepo, ids, stubClock{t: now}, cache, passthroughUoW{})
 
 	out, err := h.Handle(ctx, command.WithdrawCommand{WalletID: "w-1", Amount: 300, Currency: "USD"})
 	if err != nil {
@@ -65,6 +65,7 @@ func TestWithdrawHandler_Handle_insufficientFunds(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: now},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.WithdrawCommand{WalletID: "w-1", Amount: 500, Currency: "USD"})
 	if !errors.Is(err, domain.ErrInsufficientFunds) {
@@ -82,6 +83,7 @@ func TestWithdrawHandler_Handle_emptyWalletID(t *testing.T) {
 		&seqIDs{prefix: "tx"},
 		stubClock{t: time.Now()},
 		&mockCache{},
+		passthroughUoW{},
 	)
 	_, err := h.Handle(context.Background(), command.WithdrawCommand{WalletID: "", Amount: 1, Currency: "USD"})
 	if !errors.Is(err, domain.ErrEmptyWalletID) {
