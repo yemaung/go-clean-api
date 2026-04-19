@@ -68,6 +68,14 @@ type mockCache struct {
 	err     error
 }
 
+func (m *mockCache) Get(context.Context, string) (*domain.Wallet, error) {
+	return nil, application.ErrCacheMiss
+}
+
+func (m *mockCache) Set(context.Context, *domain.Wallet) error {
+	return nil
+}
+
 func (m *mockCache) Delete(_ context.Context, walletID string) error {
 	m.deleted = append(m.deleted, walletID)
 	return m.err
